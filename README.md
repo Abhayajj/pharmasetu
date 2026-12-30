@@ -2,6 +2,14 @@
 
 Built according to the **UP Pharmacy Website Requirements & Development Blueprint (2026–27)** based on the Uttar Pradesh FSDA directions (1 October 2026 order / 24 November 2026 official press release).
 
+## Live Demo
+
+- **Production URL:** https://pharmasetu-puce.vercel.app
+- **Retail Pharmacy Demo (Public):** https://pharmasetu-puce.vercel.app/gupta-medical
+- **Hospital PTR/PTC Demo (Public):** https://pharmasetu-puce.vercel.app/awadh-hospital-pharmacy
+- **Printable A4 Counter QR Poster:** https://pharmasetu-puce.vercel.app/gupta-medical/poster
+- **Owner & Super Admin Login:** https://pharmasetu-puce.vercel.app/login
+
 ## Features Included
 
 1. **Marketing Landing Page (`/`)**
