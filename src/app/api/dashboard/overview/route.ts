@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 import { computeWebsiteReadiness } from "@/lib/readiness";
 
 export async function GET() {
@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = readDb();
+  const db = await loadStore();
   const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
   if (!pharmacy) {
     return NextResponse.json({ error: "Pharmacy not found" }, { status: 404 });

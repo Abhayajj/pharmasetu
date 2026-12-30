@@ -6,11 +6,32 @@ import type { UserRole } from "./types";
 const ACCESS_COOKIE = "ps_access_token";
 const REFRESH_COOKIE = "ps_refresh_token";
 
-const JWT_SECRET =
-  process.env.JWT_SECRET || "pharmasetu-dev-jwt-secret-change-in-production-2026";
-const JWT_REFRESH_SECRET =
-  process.env.JWT_REFRESH_SECRET ||
-  "pharmasetu-dev-refresh-secret-change-in-production-2026";
+function resolveSecret(envKey: "JWT_SECRET" | "JWT_REFRESH_SECRET", devFallback: string): string {
+  const val = process.env[envKey]?.trim();
+  if (val && val.length >= 16) return val;
+  if (process.env.VERCEL_ENV === "production") {
+    throw new Error(`${envKey} must be set (min 16 chars) in production.`);
+  }
+  return devFallback;
+}
+
+function getJwtSecret(): string {
+  return resolveSecret(
+    "JWT_SECRET",
+    "pharmasetu-dev-jwt-secret-change-in-production-2026"
+  );
+}
+
+function getJwtRefreshSecret(): string {
+  return resolveSecret(
+    "JWT_REFRESH_SECRET",
+    "pharmasetu-dev-refresh-secret-change-in-production-2026"
+  );
+}
+
+export function hashOpaqueToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
 
 export interface SessionPayload {
   sub: string; // userId
@@ -118,11 +139,11 @@ export function issueAuthTokens(user: {
     pharmacyId: user.pharmacyId,
   };
   // Access token: 2 hours, Refresh token: 7 days
-  const accessToken = signJwt({ ...base, type: "access" }, 60 * 60 * 2, JWT_SECRET);
+  const accessToken = signJwt({ ...base, type: "access" }, 60 * 60 * 2, getJwtSecret());
   const refreshToken = signJwt(
     { ...base, type: "refresh" },
     60 * 60 * 24 * 7,
-    JWT_REFRESH_SECRET
+    getJwtRefreshSecret()
   );
   return { accessToken, refreshToken };
 }
@@ -131,7 +152,11 @@ export function attachAuthCookies(
   res: NextResponse,
   tokens: { accessToken: string; refreshToken: string }
 ) {
-  const secure = process.env.NODE_ENV === "production" && !!process.env.FORCE_SECURE_COOKIES;
+  const secure =
+    process.env.VERCEL === "1" ||
+    process.env.FORCE_SECURE_COOKIES === "true" ||
+    (process.env.NODE_ENV === "production" &&
+      (process.env.NEXT_PUBLIC_APP_URL || "").startsWith("https://"));
   res.cookies.set(ACCESS_COOKIE, tokens.accessToken, {
     httpOnly: true,
     sameSite: "lax",
@@ -157,12 +182,12 @@ export async function getSession(): Promise<SessionPayload | null> {
   const store = await cookies();
   const access = store.get(ACCESS_COOKIE)?.value;
   if (access) {
-    const verified = verifyJwt(access, JWT_SECRET);
+    const verified = verifyJwt(access, getJwtSecret());
     if (verified && verified.type === "access") return verified;
   }
   const refresh = store.get(REFRESH_COOKIE)?.value;
   if (refresh) {
-    const verified = verifyJwt(refresh, JWT_REFRESH_SECRET);
+    const verified = verifyJwt(refresh, getJwtRefreshSecret());
     if (verified && verified.type === "refresh") return verified;
   }
   return null;

@@ -59,6 +59,9 @@ function RegisterWizard() {
     pharmacistQualification: "B.Pharm",
     pharmacistDesignation: "Registered Pharmacist",
     pharmacistPhotoConsent: false,
+    acceptTermsPrivacy: false,
+    acceptAccuracyDeclaration: false,
+    acceptNoOnlineSales: false,
     plan: ["basic", "professional", "premium"].includes(initialPlan)
       ? initialPlan
       : ("professional" as PlanTier),
@@ -246,9 +249,10 @@ function RegisterWizard() {
                   />
                 </div>
                 <div>
-                  <Label>Password (min 6 chars) *</Label>
+                  <Label>Password (min 8 chars) *</Label>
                   <Input
                     type="password"
+                    minLength={8}
                     value={form.password}
                     onChange={(e) => update({ password: e.target.value })}
                     placeholder="Create a secure password"
@@ -264,10 +268,12 @@ function RegisterWizard() {
                       !form.ownerName ||
                       !form.pharmacyName ||
                       !form.email ||
-                      form.password.length < 6 ||
+                      form.password.length < 8 ||
                       !form.phone
                     ) {
-                      setError("Please fill all required store and account fields.");
+                      setError(
+                        "Please fill all required store and account fields (password min 8 characters)."
+                      );
                       return;
                     }
                     setError("");
@@ -500,12 +506,89 @@ function RegisterWizard() {
                 </span>
               </div>
 
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+                <div className="font-bold text-slate-900">
+                  Required Legal &amp; DPDP Act Acknowledgements
+                </div>
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-brand-700"
+                    checked={form.acceptTermsPrivacy}
+                    onChange={(e) =>
+                      update({ acceptTermsPrivacy: e.target.checked })
+                    }
+                  />
+                  <span>
+                    I have read and agree to the{" "}
+                    <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline">
+                      Terms of Service
+                    </Link>
+                    ,{" "}
+                    <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline">
+                      Privacy Policy
+                    </Link>
+                    , and{" "}
+                    <Link href="/refund-policy" target="_blank" className="font-semibold text-brand-700 underline">
+                      Refund Policy
+                    </Link>
+                    . *
+                  </span>
+                </label>
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-brand-700"
+                    checked={form.acceptAccuracyDeclaration}
+                    onChange={(e) =>
+                      update({ acceptAccuracyDeclaration: e.target.checked })
+                    }
+                  />
+                  <span>
+                    I declare that the drug licence number, premises address, and
+                    appointed pharmacist details entered are true and belong to my
+                    pharmacy. *
+                  </span>
+                </label>
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-brand-700"
+                    checked={form.acceptNoOnlineSales}
+                    onChange={(e) =>
+                      update({ acceptNoOnlineSales: e.target.checked })
+                    }
+                  />
+                  <span>
+                    I understand this public information website does{" "}
+                    <strong>not</strong> authorise online medicine sales or delivery,
+                    and PharmaSetu review is not government certification. *
+                  </span>
+                </label>
+              </div>
+
               <div className="flex items-center justify-between pt-2">
                 <Button type="button" variant="outline" onClick={() => setStep(2)}>
                   <ArrowLeft className="h-4 w-4" />
                   Back
                 </Button>
-                <Button type="button" disabled={loading} onClick={handleSubmit}>
+                <Button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    if (
+                      !form.acceptTermsPrivacy ||
+                      !form.acceptAccuracyDeclaration ||
+                      !form.acceptNoOnlineSales
+                    ) {
+                      setError(
+                        "Please accept all three required legal acknowledgements above to register."
+                      );
+                      return;
+                    }
+                    handleSubmit();
+                  }}
+                >
                   {loading ? "Creating Website…" : "Launch Public Pharmacy Website"}
                   <ArrowRight className="h-4 w-4" />
                 </Button>

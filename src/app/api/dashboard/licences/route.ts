@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { readDb, updateDb } from "@/lib/db";
+import { loadStore, mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
 
 const licenceSchema = z.object({
@@ -21,7 +21,7 @@ export async function GET() {
   if (!session?.pharmacyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await loadStore();
   return NextResponse.json({
     licences: db.licences.filter((l) => l.pharmacyId === session.pharmacyId),
   });
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid licence details." }, { status: 400 });
   }
   const nowIso = new Date().toISOString();
-  const created = updateDb((db) => {
+  const created = await mutateStore((db) => {
     const lic = {
       id: createId("lic"),
       pharmacyId: session.pharmacyId!,
@@ -73,7 +73,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Invalid licence update payload." }, { status: 400 });
   }
   const nowIso = new Date().toISOString();
-  const updated = updateDb((db) => {
+  const updated = await mutateStore((db) => {
     const idx = db.licences.findIndex(
       (l) => l.id === parsed.data.id && l.pharmacyId === session.pharmacyId
     );
@@ -111,7 +111,7 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: "Missing licence id." }, { status: 400 });
   }
-  const removed = updateDb((db) => {
+  const removed = await mutateStore((db) => {
     const idx = db.licences.findIndex(
       (l) => l.id === id && l.pharmacyId === session.pharmacyId
     );

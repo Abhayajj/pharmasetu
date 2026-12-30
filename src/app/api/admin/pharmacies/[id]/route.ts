@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { PLAN_CATALOG } from "@/lib/constants";
-import { updateDb } from "@/lib/db";
+import { mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
 
 const patchSchema = z.object({
@@ -30,7 +30,7 @@ export async function PATCH(
   }
 
   const nowIso = new Date().toISOString();
-  const updated = updateDb((db) => {
+  const updated = await mutateStore((db) => {
     const pharmacy = db.pharmacies.find((p) => p.id === id);
     if (!pharmacy) return null;
 

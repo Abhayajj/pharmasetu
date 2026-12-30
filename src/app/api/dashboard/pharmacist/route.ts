@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { readDb, updateDb } from "@/lib/db";
+import { loadStore, mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
+import { isSafeImageUrl } from "@/lib/validation";
 
 const pharmacistSchema = z.object({
   id: z.string().optional(),
@@ -11,7 +12,12 @@ const pharmacistSchema = z.object({
   councilName: z.string().min(2).max(120).default("Uttar Pradesh State Pharmacy Council"),
   qualification: z.string().min(2).max(80),
   designation: z.string().min(2).max(100),
-  photoUrl: z.string().max(2500000).optional().default(""),
+  photoUrl: z
+    .string()
+    .max(2500000)
+    .optional()
+    .default("")
+    .refine((v) => isSafeImageUrl(v), "Invalid pharmacist image format or size."),
   photoConsentGiven: z.boolean(),
   privateCertificateRef: z.string().max(200).optional().default(""),
 });
@@ -21,7 +27,7 @@ export async function GET() {
   if (!session?.pharmacyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await loadStore();
   const pharmacists = db.pharmacists.filter(
     (p) => p.pharmacyId === session.pharmacyId
   );
@@ -42,7 +48,7 @@ export async function PUT(req: NextRequest) {
     );
   }
   const nowIso = new Date().toISOString();
-  const saved = updateDb((db) => {
+  const saved = await mutateStore((db) => {
     const existingIdx = db.pharmacists.findIndex(
       (p) =>
         p.pharmacyId === session.pharmacyId &&

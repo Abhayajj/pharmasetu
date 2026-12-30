@@ -13,6 +13,15 @@ export type LicenceStatus =
 export type AvailabilityStatus = "available" | "low_stock" | "unavailable";
 export type PlanTier = "basic" | "professional" | "premium";
 
+export interface ConsentRecord {
+  consentVersion: string;
+  termsAcceptedAt: string;
+  privacyAcceptedAt: string;
+  accuracyDeclarationAt: string;
+  noOnlineSalesAckAt: string;
+  ipAddressHint?: string;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -20,6 +29,7 @@ export interface User {
   name: string;
   role: UserRole;
   pharmacyId?: string;
+  consentRecord?: ConsentRecord;
   createdAt: string;
   updatedAt: string;
 }
@@ -146,21 +156,55 @@ export interface Subscription {
   plan: PlanTier;
   monthlyPriceINR: number;
   setupFeePaid: boolean;
-  status: "active" | "trial" | "past_due";
+  status: "active" | "trial" | "past_due" | "cancelled";
   startDate: string;
   renewsAt: string;
+  billingGstin?: string;
+  billingAddress?: string;
+  razorpaySubscriptionId?: string;
 }
 
 export interface Payment {
   id: string;
   pharmacyId: string;
   subscriptionId: string;
+  plan?: PlanTier;
   amountINR: number;
+  subtotalINR?: number;
+  gstRatePercent?: number;
+  gstAmountINR?: number;
+  includesSetupFee?: boolean;
   type: "setup" | "monthly" | "annual";
   method: string;
-  status: "paid" | "pending";
+  status: "paid" | "pending" | "failed" | "refunded";
   paidAt: string;
   reference: string;
+  invoiceNumber?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+}
+
+export interface PasswordResetToken {
+  id: string;
+  userId: string;
+  email: string;
+  tokenHash: string;
+  expiresAt: string;
+  usedAt?: string;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  pharmacySlug?: string;
+  category: "support" | "billing" | "grievance" | "dpdp_request" | "compliance";
+  subject: string;
+  message: string;
+  status: "open" | "in_progress" | "resolved";
+  createdAt: string;
 }
 
 export interface NotificationItem {
@@ -197,6 +241,8 @@ export interface DatabaseSchema {
   payments: Payment[];
   notifications: NotificationItem[];
   auditLogs: AuditLog[];
+  passwordResetTokens?: PasswordResetToken[];
+  supportTickets?: SupportTicket[];
 }
 
 /** Public-safe DTO types (private verification fields & credentials stripped) */

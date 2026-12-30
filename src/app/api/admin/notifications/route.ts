@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { updateDb } from "@/lib/db";
+import { mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
 
 const notifySchema = z.object({
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid notification payload." }, { status: 400 });
   }
   const nowIso = new Date().toISOString();
-  const created = updateDb((db) => {
+  const created = await mutateStore((db) => {
     if (parsed.data.pharmacyId === null) {
       const batch = db.pharmacies.map((pharmacy) => {
         const n = {

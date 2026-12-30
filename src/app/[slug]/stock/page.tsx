@@ -11,7 +11,7 @@ export default async function PublicStockPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const bundle = getPublicPharmacyBySlug(slug);
+  const bundle = await getPublicPharmacyBySlug(slug);
   if (!bundle) notFound();
 
   return (

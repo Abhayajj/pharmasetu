@@ -1,5 +1,6 @@
-import { readDb } from "./db";
+import { loadStore } from "./store";
 import type {
+  DatabaseSchema,
   HospitalPricingItem,
   Pharmacy,
   PublicLicence,
@@ -28,10 +29,10 @@ export interface PublicPharmacyBundle {
  * Loads ONLY public-safe information for a pharmacy's public website.
  * Never returns privateDocRef, privateCertificateRef, passwords, or internal tokens.
  */
-export function getPublicPharmacyBySlug(
+export function buildPublicPharmacyBundle(
+  db: DatabaseSchema,
   slug: string
 ): PublicPharmacyBundle | null {
-  const db = readDb();
   const pharmacy = db.pharmacies.find(
     (p) => p.slug.toLowerCase() === slug.toLowerCase()
   );
@@ -114,4 +115,11 @@ export function getPublicPharmacyBySlug(
         .length,
     },
   };
+}
+
+export async function getPublicPharmacyBySlug(
+  slug: string
+): Promise<PublicPharmacyBundle | null> {
+  const db = await loadStore();
+  return buildPublicPharmacyBundle(db, slug);
 }

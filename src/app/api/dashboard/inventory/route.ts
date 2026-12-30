@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { readDb, updateDb } from "@/lib/db";
+import { loadStore, mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
 
 const itemSchema = z.object({
@@ -26,7 +26,7 @@ export async function GET() {
   if (!session?.pharmacyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await loadStore();
   const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
   if (!pharmacy) {
     return NextResponse.json({ error: "Pharmacy not found" }, { status: 404 });
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
   const data = parsed.data;
   const nowIso = new Date().toISOString();
 
-  const result = updateDb((db) => {
+  const result = await mutateStore((db) => {
     const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
     if (!pharmacy) return null;
 
@@ -167,7 +167,7 @@ export async function PUT(req: NextRequest) {
   const data = parsed.data;
   const nowIso = new Date().toISOString();
 
-  const ok = updateDb((db) => {
+  const ok = await mutateStore((db) => {
     const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
     if (!pharmacy) return false;
     const medIdx = db.medicines.findIndex(
@@ -259,7 +259,7 @@ export async function DELETE(req: NextRequest) {
   if (!medicineId) {
     return NextResponse.json({ error: "Missing medicineId" }, { status: 400 });
   }
-  const removed = updateDb((db) => {
+  const removed = await mutateStore((db) => {
     const med = db.medicines.find(
       (m) => m.id === medicineId && m.pharmacyId === session.pharmacyId
     );

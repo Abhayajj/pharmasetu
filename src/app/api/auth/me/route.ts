@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 
 export async function GET() {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ authenticated: false, user: null }, { status: 401 });
   }
-  const db = readDb();
+  const db = await loadStore();
   const pharmacy = session.pharmacyId
     ? db.pharmacies.find((p) => p.id === session.pharmacyId) ?? null
     : null;

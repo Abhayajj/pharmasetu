@@ -1,15 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 import { attachAuthCookies, issueAuthTokens, verifyPassword } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIpHint } from "@/lib/validation";
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
+  password: z.string().min(1).max(200),
 });
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIpHint(req.headers);
+    const limit = checkRateLimit(`login:${ip}`, 15, 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please wait a minute and try again." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
@@ -19,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
+    const db = await loadStore();
     const user = db.users.find(
       (u) => u.email.toLowerCase() === parsed.data.email.toLowerCase()
     );

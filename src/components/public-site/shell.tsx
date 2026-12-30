@@ -225,6 +225,12 @@ export function PublicSiteShell({
             <span className="font-semibold text-slate-700">{pharmacy.name}</span> —{" "}
             {t.footerPortal}
             <span className="block mt-1">{t.footerDisclaimer}</span>
+            <span className="mt-1.5 flex flex-wrap gap-3 text-[11px]">
+              <Link href="/terms" className="hover:text-brand-700">Terms</Link>
+              <Link href="/privacy" className="hover:text-brand-700">Privacy</Link>
+              <Link href="/disclaimer" className="hover:text-brand-700">Disclaimer</Link>
+              <Link href="/contact" className="hover:text-brand-700">Report / Grievance</Link>
+            </span>
           </div>
           <Link
             href={`${base}/poster`}

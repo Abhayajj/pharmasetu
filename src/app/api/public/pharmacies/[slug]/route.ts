@@ -6,7 +6,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const bundle = getPublicPharmacyBySlug(slug);
+  const bundle = await getPublicPharmacyBySlug(slug);
   if (!bundle || bundle.pharmacy.status === "suspended") {
     return NextResponse.json({ error: "Pharmacy not found." }, { status: 404 });
   }

@@ -66,11 +66,25 @@ interface AdminData {
   auditLogs: AuditLog[];
 }
 
+interface SupportTicketItem {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  pharmacySlug?: string;
+  category: string;
+  subject: string;
+  message: string;
+  status: "open" | "in_progress" | "resolved";
+  createdAt: string;
+}
+
 export default function SuperAdminPage() {
   const [data, setData] = useState<AdminData | null>(null);
-  const [tab, setTab] = useState<"overview" | "pharmacies" | "revenue" | "audit">(
-    "overview"
-  );
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [tab, setTab] = useState<
+    "overview" | "pharmacies" | "revenue" | "support" | "audit"
+  >("overview");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [planTarget, setPlanTarget] = useState<AdminPharmacy | null>(null);
@@ -87,7 +101,10 @@ export default function SuperAdminPage() {
 
   async function load() {
     try {
-      const res = await fetch("/api/admin/overview");
+      const [res, tktRes] = await Promise.all([
+        fetch("/api/admin/overview"),
+        fetch("/api/admin/support"),
+      ]);
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || "Unable to load admin console.");
@@ -95,8 +112,27 @@ export default function SuperAdminPage() {
       }
       setError("");
       setData(json);
+      if (tktRes.ok) {
+        const td = await tktRes.json();
+        setTickets(td.tickets || []);
+      }
     } catch {
       setError("Network error while loading admin overview.");
+    }
+  }
+
+  async function updateTicketStatus(
+    id: string,
+    status: "open" | "in_progress" | "resolved"
+  ) {
+    const res = await fetch("/api/admin/support", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      flash(`Updated ticket status to ${status.replace(/_/g, " ")}.`);
+      load();
     }
   }
 
@@ -380,6 +416,7 @@ export default function SuperAdminPage() {
           { id: "overview", label: "Analytics Overview" },
           { id: "pharmacies", label: `Pharmacies (${pharmacies.length})` },
           { id: "revenue", label: "Subscriptions & Payments" },
+          { id: "support", label: `Support & Grievances (${tickets.length})` },
           { id: "audit", label: "Audit Logs" },
         ].map((t) => (
           <button
@@ -734,6 +771,65 @@ export default function SuperAdminPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </Card>
+      )}
+
+      {tab === "support" && (
+        <Card className="p-6 space-y-4">
+          <h2 className="font-bold text-slate-900">
+            Support, Billing &amp; DPDP Grievance Tickets
+          </h2>
+          <div className="space-y-3">
+            {tickets.map((t) => (
+              <div
+                key={t.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-slate-900">{t.subject}</span>
+                    <Badge tone="blue">{t.category.replace(/_/g, " ")}</Badge>
+                    <Badge
+                      tone={
+                        t.status === "resolved"
+                          ? "green"
+                          : t.status === "in_progress"
+                          ? "amber"
+                          : "red"
+                      }
+                    >
+                      {t.status.replace(/_/g, " ")}
+                    </Badge>
+                  </div>
+                  <select
+                    value={t.status}
+                    onChange={(e) =>
+                      updateTicketStatus(
+                        t.id,
+                        e.target.value as "open" | "in_progress" | "resolved"
+                      )
+                    }
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium"
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </div>
+                <p className="text-xs text-slate-700 whitespace-pre-wrap">{t.message}</p>
+                <div className="text-[11px] text-slate-500">
+                  {t.name} ({t.email}) {t.phone ? `• ${t.phone}` : ""}{" "}
+                  {t.pharmacySlug ? `• /${t.pharmacySlug}` : ""} •{" "}
+                  {formatDateTime(t.createdAt)} • Ref: {t.id}
+                </div>
+              </div>
+            ))}
+            {tickets.length === 0 && (
+              <p className="text-sm text-slate-500">
+                No support or grievance tickets submitted yet.
+              </p>
+            )}
           </div>
         </Card>
       )}

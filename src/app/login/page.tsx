@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Hospital, Lock, ShieldCheck, Store } from "lucide-react";
@@ -13,6 +13,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => setDemoEnabled(Boolean(d.demoAccountsEnabled)))
+      .catch(() => setDemoEnabled(false));
+  }, []);
 
   async function doLogin(loginEmail: string, loginPassword: string) {
     setError("");
@@ -83,7 +91,15 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between mb-1.5">
+                <Label htmlFor="password" className="mb-0">Password</Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-brand-700 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"
@@ -99,49 +115,51 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-              Quick Demo Access (Local Seed Accounts)
+          {demoEnabled && (
+            <div className="mt-6 border-t border-slate-200 pt-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+                Quick Demo Access (Enabled Only in Non-Prod / Demo Mode)
+              </div>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => doLogin("abhay@guptamedical.in", "demo1234")}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs hover:border-brand-400 hover:bg-brand-50/50 transition-colors"
+                >
+                  <span className="flex items-center gap-2 font-semibold text-slate-800">
+                    <Store className="h-4 w-4 text-brand-700" />
+                    Retail Owner — Gupta Medical Store
+                  </span>
+                  <span className="text-slate-500">Dashboard →</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => doLogin("admin@awadhhospital.in", "demo1234")}
+                  className="flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2.5 text-left text-xs hover:border-indigo-400 transition-colors"
+                >
+                  <span className="flex items-center gap-2 font-semibold text-indigo-950">
+                    <Hospital className="h-4 w-4 text-indigo-700" />
+                    Hospital Owner — Awadh Hospital (PTR/PTC)
+                  </span>
+                  <span className="text-indigo-700">Dashboard →</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => doLogin("superadmin@pharmasetu.in", "admin1234")}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-xs hover:border-slate-500 transition-colors"
+                >
+                  <span className="flex items-center gap-2 font-semibold text-slate-900">
+                    <ShieldCheck className="h-4 w-4 text-slate-700" />
+                    Super Admin — Fleet Console
+                  </span>
+                  <span className="text-slate-600">Admin →</span>
+                </button>
+              </div>
             </div>
-            <div className="space-y-2">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => doLogin("abhay@guptamedical.in", "demo1234")}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs hover:border-brand-400 hover:bg-brand-50/50 transition-colors"
-              >
-                <span className="flex items-center gap-2 font-semibold text-slate-800">
-                  <Store className="h-4 w-4 text-brand-700" />
-                  Retail Owner — Gupta Medical Store
-                </span>
-                <span className="text-slate-500">Dashboard →</span>
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => doLogin("admin@awadhhospital.in", "demo1234")}
-                className="flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2.5 text-left text-xs hover:border-indigo-400 transition-colors"
-              >
-                <span className="flex items-center gap-2 font-semibold text-indigo-950">
-                  <Hospital className="h-4 w-4 text-indigo-700" />
-                  Hospital Owner — Awadh Hospital (PTR/PTC)
-                </span>
-                <span className="text-indigo-700">Dashboard →</span>
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => doLogin("superadmin@pharmasetu.in", "admin1234")}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-xs hover:border-slate-500 transition-colors"
-              >
-                <span className="flex items-center gap-2 font-semibold text-slate-900">
-                  <ShieldCheck className="h-4 w-4 text-slate-700" />
-                  Super Admin — Fleet Console
-                </span>
-                <span className="text-slate-600">Admin →</span>
-              </button>
-            </div>
-          </div>
+          )}
         </Card>
 
         <p className="mt-6 text-center text-sm text-slate-600">
@@ -150,6 +168,12 @@ export default function LoginPage() {
             Register your store
           </Link>
         </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-slate-500">
+          <Link href="/terms" className="hover:text-brand-700">Terms</Link>
+          <Link href="/privacy" className="hover:text-brand-700">Privacy</Link>
+          <Link href="/refund-policy" className="hover:text-brand-700">Refunds</Link>
+          <Link href="/contact" className="hover:text-brand-700">Support</Link>
+        </div>
       </div>
     </div>
   );

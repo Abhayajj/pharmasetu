@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 import { computeWebsiteReadiness } from "@/lib/readiness";
 import { daysSince } from "@/lib/utils";
 
@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const db = readDb();
+  const db = await loadStore();
   const pharmacies = db.pharmacies.map((p) => {
     const licences = db.licences.filter((l) => l.pharmacyId === p.id);
     const pharmacists = db.pharmacists.filter((ph) => ph.pharmacyId === p.id);

@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { readDb, updateDb } from "@/lib/db";
+import { loadStore, mutateStore } from "@/lib/store";
 import { attachAuthCookies, hashPassword, issueAuthTokens } from "@/lib/auth";
 import { createId, isValidSlug, slugify } from "@/lib/utils";
 import { PLAN_CATALOG } from "@/lib/constants";
+import { CONSENT_VERSION } from "@/lib/business";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIpHint } from "@/lib/validation";
 
 const registerSchema = z.object({
   ownerName: z.string().min(2).max(100),
   email: z.string().email(),
-  password: z.string().min(6).max(100),
+  password: z.string().min(8, "Password must be at least 8 characters").max(100),
   pharmacyName: z.string().min(2).max(120),
   slug: z.string().min(3).max(60).optional(),
   pharmacyType: z.enum(["retail", "hospital"]).default("retail"),
@@ -26,17 +29,38 @@ const registerSchema = z.object({
   pharmacistQualification: z.string().min(2).max(60).default("B.Pharm"),
   pharmacistDesignation: z.string().min(2).max(80).default("Registered Pharmacist"),
   pharmacistPhotoConsent: z.boolean().default(false),
+  acceptTermsPrivacy: z.literal(true, {
+    errorMap: () => ({ message: "Please accept the Terms of Service and Privacy Policy." }),
+  }),
+  acceptAccuracyDeclaration: z.literal(true, {
+    errorMap: () => ({ message: "Please confirm the accuracy of your licence details." }),
+  }),
+  acceptNoOnlineSales: z.literal(true, {
+    errorMap: () => ({
+      message: "Please acknowledge that this website does not authorise online medicine sales.",
+    }),
+  }),
   plan: z.enum(["basic", "professional", "premium"]).default("professional"),
 });
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIpHint(req.headers);
+    const limit = checkRateLimit(`register:${ip}`, 8, 60 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many registrations from this network. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
+      const firstIssue = Object.values(parsed.error.flatten().fieldErrors).flat()[0];
       return NextResponse.json(
         {
-          error: "Please check the required onboarding fields.",
+          error: firstIssue || "Please check the required onboarding and consent fields.",
           issues: parsed.error.flatten().fieldErrors,
         },
         { status: 400 }
@@ -52,7 +76,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const existingDb = readDb();
+    const existingDb = await loadStore();
     if (existingDb.users.some((u) => u.email.toLowerCase() === data.email.toLowerCase())) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
@@ -77,7 +101,7 @@ export async function POST(req: NextRequest) {
       .toISOString()
       .slice(0, 10);
 
-    const newUser = updateDb((db) => {
+    const newUser = await mutateStore((db) => {
       const user = {
         id: userId,
         email: data.email.toLowerCase(),
@@ -85,6 +109,14 @@ export async function POST(req: NextRequest) {
         name: data.ownerName,
         role: "owner" as const,
         pharmacyId,
+        consentRecord: {
+          consentVersion: CONSENT_VERSION,
+          termsAcceptedAt: nowIso,
+          privacyAcceptedAt: nowIso,
+          accuracyDeclarationAt: nowIso,
+          noOnlineSalesAckAt: nowIso,
+          ipAddressHint: ip,
+        },
         createdAt: nowIso,
         updatedAt: nowIso,
       };

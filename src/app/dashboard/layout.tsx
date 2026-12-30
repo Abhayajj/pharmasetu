@@ -1,7 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 import { DashboardShell } from "@/components/dashboard/shell";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function DashboardLayout({
   if (session.role === "super_admin") {
     redirect("/admin");
   }
-  const db = readDb();
+  const db = await loadStore();
   const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
   if (!pharmacy) {
     redirect("/login");

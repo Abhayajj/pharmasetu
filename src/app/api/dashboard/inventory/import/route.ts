@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getSession } from "@/lib/auth";
-import { updateDb } from "@/lib/db";
+import { mutateStore } from "@/lib/store";
 import type { AvailabilityStatus } from "@/lib/types";
 import { createId } from "@/lib/utils";
 
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     let importedCount = 0;
     let updatedCount = 0;
 
-    const summary = updateDb((db) => {
+    const summary = await mutateStore((db) => {
       const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
       if (!pharmacy) return null;
       const isHospital = pharmacy.type === "hospital";

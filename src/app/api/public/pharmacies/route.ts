@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 
 export async function GET() {
-  const db = readDb();
+  const db = await loadStore();
   const list = db.pharmacies
     .filter((p) => p.status === "active")
     .map((p) => {

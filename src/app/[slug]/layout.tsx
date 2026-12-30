@@ -13,7 +13,7 @@ export default async function PublicPharmacyLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const bundle = getPublicPharmacyBySlug(slug);
+  const bundle = await getPublicPharmacyBySlug(slug);
   if (!bundle || bundle.pharmacy.status === "suspended") {
     notFound();
   }

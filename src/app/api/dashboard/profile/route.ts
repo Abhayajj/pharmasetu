@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { readDb, updateDb } from "@/lib/db";
+import { loadStore, mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
+import { isSafeHttpUrl, isSafeImageUrl } from "@/lib/validation";
 
 const profileSchema = z.object({
   name: z.string().min(2).max(120),
@@ -16,10 +17,25 @@ const profileSchema = z.object({
   whatsapp: z.string().max(24).optional().default(""),
   email: z.string().email(),
   openingHours: z.string().min(3).max(120),
-  mapsUrl: z.string().max(300).optional().default(""),
+  mapsUrl: z
+    .string()
+    .max(300)
+    .optional()
+    .default("")
+    .refine((v) => isSafeHttpUrl(v), "Google Maps URL must start with http:// or https://"),
   licenceHolderName: z.string().min(2).max(120),
-  logoUrl: z.string().max(2500000).optional().default(""),
-  shopPhotoUrl: z.string().max(2500000).optional().default(""),
+  logoUrl: z
+    .string()
+    .max(2500000)
+    .optional()
+    .default("")
+    .refine((v) => isSafeImageUrl(v), "Invalid logo image format or size."),
+  shopPhotoUrl: z
+    .string()
+    .max(2500000)
+    .optional()
+    .default("")
+    .refine((v) => isSafeImageUrl(v), "Invalid shop photo format or size."),
 });
 
 export async function GET() {
@@ -27,7 +43,7 @@ export async function GET() {
   if (!session?.pharmacyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await loadStore();
   const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
   if (!pharmacy) {
     return NextResponse.json({ error: "Pharmacy not found" }, { status: 404 });
@@ -49,7 +65,7 @@ export async function PUT(req: NextRequest) {
     );
   }
 
-  const updated = updateDb((db) => {
+  const updated = await mutateStore((db) => {
     const idx = db.pharmacies.findIndex((p) => p.id === session.pharmacyId);
     if (idx === -1) return null;
     const nowIso = new Date().toISOString();

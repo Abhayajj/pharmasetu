@@ -17,7 +17,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import { readDb } from "@/lib/db";
+import { loadStore } from "@/lib/store";
 import {
   LEGAL_FRAMEWORK,
   OFFICIAL_SOURCES,
@@ -31,7 +31,7 @@ import { QrCodeCanvas } from "@/components/qr-code-card";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const db = readDb();
+  const db = await loadStore();
   const activePharmacies = db.pharmacies.filter((p) => p.status === "active");
   const hdrs = await headers();
   const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
@@ -609,11 +609,20 @@ export default async function HomePage() {
               <Link href="/awadh-hospital-pharmacy" className="hover:text-white">
                 Hospital PTR/PTC Demo
               </Link>
-              <Link href="/login" className="hover:text-white">
-                Owner / Admin Login
+              <Link href="/terms" className="hover:text-white">
+                Terms
               </Link>
-              <Link href="/register" className="hover:text-white">
-                Register Pharmacy
+              <Link href="/privacy" className="hover:text-white">
+                Privacy
+              </Link>
+              <Link href="/refund-policy" className="hover:text-white">
+                Refund Policy
+              </Link>
+              <Link href="/disclaimer" className="hover:text-white">
+                Disclaimer
+              </Link>
+              <Link href="/contact" className="hover:text-white">
+                Contact &amp; Grievance
               </Link>
             </div>
           </div>

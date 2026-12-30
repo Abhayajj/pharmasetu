@@ -13,7 +13,7 @@ export default async function PublicPharmacistPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const bundle = getPublicPharmacyBySlug(slug);
+  const bundle = await getPublicPharmacyBySlug(slug);
   if (!bundle) notFound();
 
   const { pharmacy, pharmacists } = bundle;

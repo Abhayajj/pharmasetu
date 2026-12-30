@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { updateDb } from "@/lib/db";
+import { mutateStore } from "@/lib/store";
 import { createId } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
   const notes = typeof body?.notes === "string" ? body.notes.slice(0, 280) : "Weekly stock review published.";
   const nowIso = new Date().toISOString();
 
-  const entry = updateDb((db) => {
+  const entry = await mutateStore((db) => {
     const pharmacy = db.pharmacies.find((p) => p.id === session.pharmacyId);
     if (!pharmacy) return null;
     const inv = db.inventory.filter((i) => i.pharmacyId === pharmacy.id);
