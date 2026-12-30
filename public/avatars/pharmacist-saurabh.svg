@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#effbf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg3)"/>
+  <circle cx="192" cy="52" r="26" fill="#0f674e" opacity="0.12"/>
+  <rect x="42" y="158" width="156" height="82" rx="40" fill="#ffffff" stroke="#c4b5fd" stroke-width="3"/>
+  <path d="M98 158 L120 202 L142 158" fill="#0f674e"/>
+  <path d="M90 158 C88 188, 96 202, 114 202" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M150 158 C152 188, 144 202, 130 202" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="114" cy="204" r="5" fill="#475569"/>
+  <rect x="108" y="132" width="24" height="32" rx="10" fill="#c98e6b"/>
+  <circle cx="120" cy="99" r="39" fill="#d8a07d"/>
+  <path d="M80 94 C80 54, 160 54, 160 94 C154 74, 140 68, 120 68 C100 68, 86 74, 80 94 Z" fill="#0f172a"/>
+  <circle cx="106" cy="100" r="3.2" fill="#0f172a"/>
+  <circle cx="134" cy="100" r="3.2" fill="#0f172a"/>
+  <path d="M107 118 Q120 126 133 118" fill="none" stroke="#7c4a30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92 122 C96 138, 144 138, 148 122" fill="none" stroke="#334155" stroke-width="2" opacity="0.25"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#effbf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg2)"/>
+  <circle cx="48" cy="48" r="24" fill="#0284c7" opacity="0.1"/>
+  <rect x="42" y="158" width="156" height="82" rx="40" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+  <path d="M98 158 L120 202 L142 158" fill="#0369a1"/>
+  <path d="M110 158 L120 176 L130 158" fill="#e0f2fe"/>
+  <rect x="108" y="132" width="24" height="32" rx="10" fill="#cf9570"/>
+  <circle cx="120" cy="99" r="39" fill="#dca47f"/>
+  <path d="M80 94 C80 56, 160 56, 160 94 C154 76, 140 70, 120 70 C100 70, 86 76, 80 94 Z" fill="#1e293b"/>
+  <rect x="94" y="94" width="21" height="14" rx="5" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+  <rect x="125" y="94" width="21" height="14" rx="5" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="115" y1="101" x2="125" y2="101" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="104.5" cy="101" r="2.8" fill="#1e293b"/>
+  <circle cx="135.5" cy="101" r="2.8" fill="#1e293b"/>
+  <path d="M108 119 Q120 127 132 119" fill="none" stroke="#8c5438" stroke-width="3" stroke-linecap="round"/>
+  <rect x="148" y="182" width="24" height="24" rx="6" fill="#effbf6" stroke="#128160" stroke-width="1.5"/>
+  <path d="M160 188 V200 M154 194 H166" stroke="#128160" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
